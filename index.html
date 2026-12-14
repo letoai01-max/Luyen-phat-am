@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; media-src blob: data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bé Phát Âm Chuẩn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap&subset=vietnamese" rel="stylesheet">
+  <style>
+  :root{
+    --ink:#17324D; --muted:#51697F; --sky:#E9F2F9; --card:#FFFFFF; --line:#CBDCEA;
+    --sun:#FFC233; --ok:#1B7F4B; --okbg:#DDF3E6; --bad:#A33A1F; --badbg:#FBE4DC;
+    --f-head:'Baloo 2','Nunito',system-ui,sans-serif; --f-body:'Nunito',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--sky);color:var(--ink);font:500 18px/1.5 var(--f-body);min-height:100vh}
+  main{max-width:560px;margin:0 auto;padding:20px 16px 8px}
+  h1,h2,h3{font-family:var(--f-head);line-height:1.15;margin:0 0 .4em;font-weight:800}
+  h1{font-size:2rem} h2{font-size:1.5rem} h3{font-size:1.15rem}
+  p{margin:0 0 .8em} .lead{color:var(--muted)} .small{font-size:.9rem;color:var(--muted)}
+  .note{max-width:560px;margin:0 auto;padding:12px 16px 28px;font-size:.8rem;color:var(--muted)}
+  .card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}
+  .stack>*+*{margin-top:12px}
+
+  button,.btn{font:800 1.05rem var(--f-body);color:var(--ink);background:var(--card);border:2px solid var(--ink);
+    border-radius:16px;padding:12px 18px;min-height:52px;cursor:pointer}
+  button:hover{background:#F4F9FD}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+  button[disabled]{opacity:.55;cursor:default}
+  .primary{background:var(--ink);color:#fff}.primary:hover{background:#0F2438}
+  .link{border:0;background:none;min-height:44px;padding:8px 6px;text-decoration:underline;font-weight:700}
+  .wide{width:100%}
+
+  label{display:block;font-weight:800;margin:0 0 4px}
+  input,select{width:100%;font:600 1.05rem var(--f-body);padding:12px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);min-height:52px}
+  .check{display:flex;gap:10px;align-items:flex-start;font-weight:600}.check input{width:24px;min-height:24px;margin-top:3px}
+  .err{background:var(--badbg);color:var(--bad);border-radius:14px;padding:10px 14px;font-weight:700}
+  .warn{background:#FFF3CC;border-radius:14px;padding:10px 14px}
+
+  /* Mỗi âm một màu. Chữ trong ô luôn đủ tương phản. */
+  .s-N{--c:#12766B;--on:#fff}.s-M{--c:#C42A63;--on:#fff}.s-NG{--c:#5B3FC4;--on:#fff}
+  .s-L{--c:#FFC233;--on:#17324D}.s-P{--c:#1F62B8;--on:#fff}.s-T{--c:#4E8A1F;--on:#fff}
+  .tile{display:grid;place-items:center;background:var(--c);color:var(--on);border-radius:22px 22px 22px 6px;
+    font:800 2.1rem/1 var(--f-head);width:76px;height:76px;flex:none}
+  .task{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border-radius:20px;padding:14px;margin:0 0 12px}
+  .task b{display:block;font-size:1.1rem}
+  .chip{display:inline-block;font-size:.85rem;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--sky);border:1.5px solid var(--line)}
+  .chip.VUNG{background:var(--okbg);border-color:#9AD2B3}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .grid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px}
+  .grid .tile{width:60px;height:60px;font-size:1.7rem}
+  .grid .chip{font-size:.75rem;white-space:nowrap;padding:2px 8px}
+  .stars{font:800 1.1rem var(--f-head)}
+
+  /* Phòng luyện */
+  .bar{height:10px;background:#fff;border:2px solid var(--line);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--ink);transition:width .25s}
+  .bubble{position:relative;background:var(--c,var(--ink));color:var(--on,#fff);border-radius:28px;padding:22px 18px;text-align:center;margin:16px 0 26px}
+  .bubble::after{content:"";position:absolute;left:34px;bottom:-16px;border:12px solid transparent;border-top-color:var(--c,var(--ink));border-bottom:0}
+  .bubble .big{font:800 clamp(2.2rem,10vw,3.4rem)/1.1 var(--f-head);word-break:break-word}
+  .opts{display:grid;gap:10px}
+  .opts button{font-size:1.5rem;font-family:var(--f-head);font-weight:800;min-height:64px}
+  .opts button.right,.rate .right{background:var(--okbg);border-color:var(--ok)}
+  .opts button.wrong{background:var(--badbg);border-color:var(--bad)}
+  .fb{border-radius:16px;padding:12px 14px;font-weight:800;margin-top:14px}
+  .fb.good{background:var(--okbg);color:var(--ok)}.fb.soft{background:#FFF3CC;color:#6B4A00}
+  .rate{display:grid;gap:10px}
+  .say{display:flex;gap:10px;align-items:center;justify-content:center;background:rgba(255,255,255,.2);color:inherit;border-color:currentColor;margin-top:12px}
+  ul.plain{list-style:none;padding:0;margin:0}ul.plain li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:9;max-width:90vw}
+  textarea{width:100%;font:600 1.05rem var(--f-body);padding:12px;border:2px solid var(--line);border-radius:14px;color:var(--ink)}
+  .danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}
+  .tabs button{white-space:nowrap;min-height:44px;padding:8px 14px;font-size:.95rem}
+  .tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats .card{text-align:center;margin:0 0 14px;padding:12px 6px}
+  .stats b{display:block;font:800 1.8rem var(--f-head)}
+  .mrow{display:grid;grid-template-columns:34px 1fr 44px;gap:10px;align-items:center;margin:0 0 8px}
+  .mt{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--c);color:var(--on);font:800 1rem var(--f-head)}
+  .mbar{position:relative;height:14px;background:var(--sky);border-radius:99px;border:1.5px solid var(--line)}
+  .mbar i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:99px}
+  .mbar b{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+  .mv{text-align:right}
+  .scroll{max-height:55vh;overflow:auto}
+  .recbtn.live{background:var(--bad);border-color:var(--bad);color:#fff}
+  .arow{flex-wrap:wrap}.arow .rp{flex-basis:100%}.arow .row button{min-height:44px;padding:6px 12px;font-size:.9rem}
+  details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+  .say:hover{background:rgba(255,255,255,.35)}
+  [hidden]{display:none!important}
+</style>
+
+</head>
+<body>
+  <main id="app" aria-live="polite"></main>
+  <footer class="note">Ứng dụng là công cụ hỗ trợ luyện tập, không thay thế đánh giá trực tiếp của giáo viên hoặc chuyên viên âm ngữ trị liệu.</footer>
+  <div id="toast" role="status" hidden></div>
+  <script>
+/* Thay google.script.run bằng fetch tới Apps Script (POST text/plain để không cần preflight CORS). */
+window.API_URL = "https://script.google.com/macros/s/AKfycbwbKdkZrJw9m3b8m8JSdh882UXr_lKxFqRh4K3G4w3g3QiJaMk7xtU0883w6-R8XwRJyA/exec";
+(function () {
+  function mk() {
+    let ok, bad;
+    const b = {
+      withSuccessHandler(f) { ok = f; return b; }, withFailureHandler(f) { bad = f; return b; },
+      api(a, t, p) {
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 90000);
+        fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a, t, p }), redirect: 'follow', signal: ctl.signal, credentials: 'omit' })
+          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(r => { clearTimeout(timer); ok && ok(r); })
+          .catch(e => { clearTimeout(timer); bad && bad(e); });
+      }
+    };
+    return b;
+  }
+  window.google = { script: { get run() { return mk(); } } };
+})();
+</script>
+<script>
+/* App.js — Giao diện Web App (nửa 1: không AI). Chỉ gọi google.script.run.api(action, token, payload). */
+const $app = document.getElementById('app');
+const S = { token: null, parent: null, student: null, students: [], phonemes: [], run: null, gateUntil: 0, afterGate: null };
+const EX_UI = {};   // giao diện từng dạng bài; các tệp khác (SpeechUI, Game) đăng ký thêm
+const FORMS = {};   // xử lý form theo data-form; các tệp khác đăng ký thêm
+const STATUS = { CHUA_KIEM_TRA: 'Chưa kiểm tra', CAN_LUYEN: 'Cần luyện', DANG_TIEN_BO: 'Đang tiến bộ', VUNG: 'Vững' };
+const ACCENT = { BAC: 'Miền Bắc', TRUNG: 'Miền Trung', NAM: 'Miền Nam', KHAC: 'Khác' };
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const label = ph => { const p = S.phonemes.find(x => x.phoneme_id === ph); return p ? p.label : ph.toLowerCase(); };
+const tile = ph => `<span class="tile s-${esc(ph)}" aria-hidden="true">${esc(label(ph))}</span>`;
+const view = html => { $app.innerHTML = html; const h = $app.querySelector('h1,h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } window.scrollTo(0, 0); };
+
+/* ---------- Gọi máy chủ ---------- */
+function call(action, payload) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(r => r && r.ok ? resolve(r.data) : reject(Object.assign(new Error(r ? r.error : 'Không có phản hồi.'), { code: r && r.code })))
+      .withFailureHandler(() => reject(new Error('Mất kết nối. Hãy kiểm tra mạng và thử lại.')))
+      .api(action, S.token, payload || {});
+  });
+}
+function fail(e) {
+  if (e.code === 'AUTH') { S.token = null; return viewAuth('login', e.message); }
+  if (e.code === 'GATE') { S.gateUntil = 0; return gate(S.afterGate || (() => (S.student ? viewHome() : viewStudents())), e.message); }
+  view(`<div class="card stack"><h2>Chưa làm được</h2><p class="err">${esc(e.message)}</p>
+    <button class="primary wide" data-act="${S.student ? 'home' : 'students'}">Quay lại</button></div>`);
+}
+function notify(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(notify.t); notify.t = setTimeout(() => { t.hidden = true; }, 3500); }
+const busy = msg => view(`<div class="card"><h2>${esc(msg)}</h2></div>`);
+
+/* ---------- Giọng đọc mẫu (SpeechSynthesis; học liệu âm thanh duyệt sẽ thay ở nửa 2) ---------- */
+const Voice = {
+  has() { return 'speechSynthesis' in window && speechSynthesis.getVoices().some(v => /^vi/i.test(v.lang)); },
+  say(text) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; u.rate = 0.75;
+    const v = speechSynthesis.getVoices().find(x => /^vi/i.test(x.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+};
+Voice.cache = {};
+/** Phát âm mẫu đã duyệt; nếu không có thì dùng giọng máy, trừ khi quản trị bật "chỉ dùng âm mẫu". Trả về true nếu có phát. */
+Voice.exercise = async function (ex) {
+  if (ex.audio_id) {
+    try {
+      if (!Voice.cache[ex.audio_id]) { const r = await call('audio.sample', { audio_id: ex.audio_id }); Voice.cache[ex.audio_id] = new Audio('data:' + r.mime + ';base64,' + r.data); }
+      const a = Voice.cache[ex.audio_id]; a.currentTime = 0; await a.play(); return true;
+    } catch (e) { /* thử cách khác */ }
+  }
+  if (S.run && S.run.s.sample_only) return false;
+  if (!Voice.has()) return false;
+  Voice.say(ex.speak); return true;
+};
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+/* ---------- Đăng nhập / đăng ký ---------- */
+function viewAuth(mode, msg) {
+  const reg = mode === 'register';
+  view(`<h1>Bé Phát Âm Chuẩn</h1>
+    <p class="lead">Luyện nghe và phát âm n, m, ng, l, p, t cho học sinh lớp 2. Phụ huynh đăng nhập và ngồi cùng bé.</p>
+    <form class="card stack" data-form="${reg ? 'register' : 'login'}">
+      ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+      ${reg ? `<div><label for="dn">Tên phụ huynh</label><input id="dn" name="display_name" autocomplete="name" required maxlength="40"></div>` : ''}
+      <div><label for="lg">Tên đăng nhập</label><input id="lg" name="login" autocomplete="username" autocapitalize="none" required></div>
+      <div><label for="pn">Mã PIN (chữ số)</label><input id="pn" name="pin" type="password" inputmode="numeric" autocomplete="${reg ? 'new-password' : 'current-password'}" required></div>
+      ${reg && window.API_URL ? `<div><label for="iv">Mã mời (do quản trị viên cấp)</label><input id="iv" name="invite" autocomplete="off" autocapitalize="none" required maxlength="40"></div>` : ''}
+      ${reg ? `<label class="check"><input type="checkbox" name="consent_policy"><span>Tôi đồng ý cho thu thập dữ liệu luyện tập của bé (biệt danh, kết quả bài). Bản này chưa thu âm và chưa gửi âm thanh cho AI.</span></label>` : ''}
+      <button class="primary wide" type="submit">${reg ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
+      <button class="link" type="button" data-act="${reg ? 'login' : 'register'}">${reg ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Tạo mới'}</button>
+    </form>`);
+}
+
+/* ---------- Chọn bé ---------- */
+async function viewStudents() {
+  busy('Đang tải hồ sơ…');
+  try {
+    [S.students, S.phonemes] = await Promise.all([call('student.list'), S.phonemes.length ? S.phonemes : call('phoneme.list')]);
+  } catch (e) { return fail(e); }
+  S.student = null;
+  view(`<div class="row between"><h1>Chọn bé</h1><button class="link" data-act="logout">Thoát</button></div>
+    ${S.students.map(s => `<button class="card wide row" data-act="pick" data-id="${esc(s.student_id)}"><b>${esc(s.nickname)}</b><span class="small">Lớp ${esc(s.grade)} · ${esc(ACCENT[s.accent])}</span></button>`).join('')}
+    <form class="card stack" data-form="student">
+      <h3>${S.students.length ? 'Thêm bé khác' : 'Tạo hồ sơ cho bé'}</h3>
+      <div><label for="nk">Biệt danh (không cần tên thật)</label><input id="nk" name="nickname" maxlength="20" required></div>
+      <div><label for="ac">Vùng giọng bé thường nghe, nói</label>
+        <select id="ac" name="accent">${Object.keys(ACCENT).map(k => `<option value="${k}">${ACCENT[k]}</option>`).join('')}</select></div>
+      <button class="primary wide" type="submit">Lưu hồ sơ</button>
+    </form>`);
+}
+
+/* ---------- Trang chính của bé ---------- */
+async function viewHome() {
+  busy('Đang chuẩn bị nhiệm vụ…');
+  let d, r;
+  try { [d, r] = await Promise.all([call('path.get', { student_id: S.student.student_id }), call('rewards.get', { student_id: S.student.student_id })]); }
+  catch (e) { return fail(e); }
+  const tasks = d.needs_initial_test
+    ? `<div class="card stack"><h2>Bắt đầu bằng bài kiểm tra</h2>
+        <p>Có 24 câu ngắn, khoảng 10 phút. Người lớn ngồi cùng để nghe bé đọc và chọn kết quả. Kết quả giúp chọn bài phù hợp, không dùng để đánh giá bé.</p>
+        <button class="primary wide" data-act="test">Làm bài kiểm tra</button></div>`
+    : `<h2>Nhiệm vụ hôm nay</h2>` + d.tasks.map(t => `
+        <button class="card task" data-act="practice" data-ph="${esc(t.phoneme_id)}">${tile(t.phoneme_id)}
+          <span><b>Luyện âm ${esc(label(t.phoneme_id))}</b><span class="small">${esc(t.reason)} · Cấp ${esc(t.level)}</span></span></button>`).join('');
+  view(`<div class="row between"><h1>Chào ${esc(S.student.nickname)}!</h1><button class="link" data-act="students">Đổi bé</button></div>
+    <p class="stars">★ ${r.stars} sao${r.badges.length ? ' · ' + r.badges.map(b => esc(b.name)).join(', ') : ''}</p>
+    ${tasks}
+    <div class="row" style="margin:0 0 16px"><button data-act="speakpick">🎤 Luyện nói với máy</button><button data-act="games">🎮 Trò chơi</button></div>
+    <h3>Tất cả các âm</h3>
+    <div class="grid">${d.path.map(p => `<button class="card" data-act="practice" data-ph="${esc(p.phoneme_id)}">${tile(p.phoneme_id)}<span class="chip ${esc(p.status)}">${STATUS[p.status]}</span></button>`).join('')}</div>
+    ${d.needs_initial_test ? '' : `<button class="link" data-act="test">Làm lại bài kiểm tra</button>`}
+    <div class="row"><button class="link" data-act="parent">Khu vực phụ huynh</button>${S.parent && S.parent.role === 'ADMIN' ? '<button class="link" data-act="admin">Quản trị</button>' : ''}
+      <button class="link" data-act="logout">Thoát tài khoản</button></div>`);
+}
+
+/* ---------- Phòng luyện ---------- */
+function startSession(action, payload) {
+  busy('Đang chuẩn bị bài…');
+  call(action, Object.assign({ student_id: S.student.student_id }, payload))
+    .then(s => { S.run = { s, i: 0, locked: false }; showExercise(); }).catch(fail);
+}
+
+function showExercise() {
+  const { s, i } = S.run, ex = s.exercises[i], n = s.exercises.length;
+  S.run.locked = false;
+  const ph = s.phoneme_id || '';
+  const head = `<div class="row between"><b>Câu ${i + 1}/${n}</b><button class="link" data-act="stop">Dừng</button></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${i}"><i style="width:${i / n * 100}%"></i></div>`;
+  // Không có âm mẫu và không dùng giọng máy: người lớn đọc mẫu. Câu nghe – chọn và nghe – viết ẩn chữ nên cần nút xem từ.
+  const noSound = (s.sample_only || !Voice.has()) && !ex.audio_id, hidden = ex.type === 'LISTEN_CHOOSE' || ex.type === 'DICTATE';
+  const voiceWarn = !noSound ? '' : hidden
+    ? `<p class="warn">Chưa có âm mẫu cho từ này. Người lớn đọc mẫu cho bé nhé. <button class="link" data-act="reveal">Người lớn xem từ</button> <b id="reveal"></b></p>`
+    : `<p class="warn">Chưa có âm mẫu cho từ này. Người lớn đọc mẫu cho bé nhé.</p>`;
+  if (EX_UI[ex.type]) return EX_UI[ex.type](ex, head, voiceWarn);
+  if (ex.type === 'LISTEN_CHOOSE') {
+    view(`${head}${voiceWarn}
+      <div class="bubble s-${esc(ph)}"><p>Nghe rồi chọn từ bé nghe được</p>
+        <button class="say" data-act="sayex" aria-label="Nghe lại">🔊 Nghe lại</button></div>
+      <div class="opts">${ex.options.map((o, k) => `<button data-act="choose" data-k="${k}">${esc(o)}</button>`).join('')}</div>
+      <div id="fb" role="status"></div>`);
+    Voice.exercise(ex);
+  } else {
+    view(`${head}${voiceWarn}
+      <div class="bubble s-${esc(ex.phoneme_id || ph)}"><p>Bé đọc to nhé</p><div class="big">${esc(ex.text)}</div>
+        <button class="say" data-act="sayex">🔊 Nghe mẫu</button></div>
+      <p class="small">Người lớn nghe bé đọc rồi chọn:</p>
+      <div class="rate">
+        <button data-act="rate" data-r="CLEAR">Bé đọc rõ</button>
+        <button data-act="rate" data-r="UNCLEAR">Chưa rõ, đọc lại</button>
+        <button data-act="rate" data-r="UNSURE">Không chắc</button>
+      </div><div id="fb" role="status"></div>`);
+  }
+}
+
+function submit(extra, onDone) {
+  const run = S.run; if (run.locked) return; run.locked = true;
+  const ex = run.s.exercises[run.i];
+  call('session.check', Object.assign({ student_id: S.student.student_id, session_id: run.s.session_id, exercise_id: ex.exercise_id }, extra))
+    .then(fb => {
+      onDone(fb);
+      document.getElementById('fb').innerHTML =
+        `<div class="fb ${fb.correct ? 'good' : 'soft'}">${esc(fb.message)}</div>
+         <button class="primary wide" style="margin-top:12px" data-act="next">${run.i + 1 >= run.s.exercises.length ? 'Xem kết quả' : 'Câu tiếp'}</button>`;
+      const nb = document.querySelector('[data-act="next"]'); if (nb) nb.focus();
+    }).catch(e => { run.locked = false; fail(e); });
+}
+
+async function finishSession() {
+  busy('Đang tính sao cho bé…');
+  try {
+    const r = await call('session.finish', { student_id: S.student.student_id, session_id: S.run.s.session_id });
+    viewSummary(r);
+  } catch (e) { fail(e); }
+}
+
+function viewSummary(r) {
+  const d = r.detail;
+  let body;
+  if (r.kind === 'INITIAL') {
+    body = `<p>Đây là gợi ý để chọn bài luyện, chưa phải kết luận về bé.</p><ul class="plain">${d.phonemes.map(p =>
+      `<li><span>Âm ${esc(label(p.phoneme_id))}</span><span>${STATUS[p.status]}${p.needs_recheck ? ' · cần kiểm tra lại' : ''}</span></li>`).join('')}</ul>`;
+  } else {
+    body = `<p>Bé làm đúng ${r.correct}/${r.total} câu.${r.unsure ? ' ' + r.unsure + ' câu chưa chắc sẽ được kiểm tra lại.' : ''}</p>
+      ${d.level_up ? `<p class="fb good">Bé đã sang cấp ${esc(d.level)}!</p>` : ''}`;
+  }
+  view(`<div class="card stack"><h2>${r.kind === 'INITIAL' ? 'Xong bài kiểm tra!' : 'Bé luyện giỏi lắm!'}</h2>
+    <p class="stars">+${r.stars_earned} sao · Tổng ${r.total_stars} sao</p>
+    ${r.new_badges.length ? `<p class="fb good">Huy hiệu mới: ${r.new_badges.map(esc).join(', ')}</p>` : ''}
+    ${body}<button class="primary wide" data-act="home">Về trang chính</button></div>`);
+}
+
+/* ---------- Điều phối sự kiện ---------- */
+const ACT = {
+  login: () => viewAuth('login'), register: () => viewAuth('register'),
+  logout: () => { call('auth.logout').catch(() => {}); S.token = null; S.student = null; S.gateUntil = 0; viewAuth('login'); },
+  students: viewStudents, home: viewHome,
+  pick: d => { S.student = S.students.find(s => s.student_id === d.id); viewHome(); },
+  test: () => startSession('test.build'),
+  practice: d => startSession('session.build', { phoneme_id: d.ph }),
+  say: d => Voice.say(d.t),
+  sayex: () => Voice.exercise(S.run.s.exercises[S.run.i]).then(ok => { if (!ok) notify('Chưa có âm mẫu. Người lớn đọc mẫu cho bé nhé.'); }),
+  reveal: () => { const e = document.getElementById('reveal'); if (e) e.textContent = '“' + S.run.s.exercises[S.run.i].speak + '”'; },
+  choose: d => {
+    const ex = S.run.s.exercises[S.run.i], txt = ex.options[+d.k], btns = [...document.querySelectorAll('.opts button')];
+    submit({ choice: txt }, fb => btns.forEach((b, k) => { b.disabled = true;
+      if (ex.options[k] === fb.correct_text) b.classList.add('right'); else if (k === +d.k) b.classList.add('wrong'); }));
+  },
+  rate: d => submit({ rating: d.r }, () => document.querySelectorAll('.rate button').forEach(b => { b.disabled = true; if (b.dataset.r === d.r) b.classList.add('right'); })),
+  next: () => { S.run.i++; S.run.i >= S.run.s.exercises.length ? finishSession() : showExercise(); },
+  stop: () => { if (confirm('Dừng bài này? Kết quả các câu đã làm sẽ không được lưu.')) { if (window.Rec) Rec.abort(); viewHome(); } }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b.dataset); });
+
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, kind = f.dataset.form, fd = Object.fromEntries(new FormData(f).entries());
+  const btn = f.querySelector('[type=submit]'); if (btn) btn.disabled = true;
+  try {
+    if (FORMS[kind]) { await FORMS[kind](f, fd); return; }
+    if (kind === 'login' || kind === 'register') {
+      if (kind === 'register') { fd.consent_policy = f.consent_policy.checked; if (f.invite) fd.invite = f.invite.value.trim(); }
+      const r = await call('auth.' + kind, fd);
+      S.token = r.token; S.parent = r.parent; viewStudents();
+    } else if (kind === 'student') {
+      await call('student.create', fd); viewStudents();
+    }
+  } catch (err) {
+    if (kind === 'student' || FORMS[kind]) fail(err); else viewAuth(kind, err.message);
+  } finally { if (btn) btn.disabled = false; }
+});
+
+viewAuth('login');
+</script>
+
+  <script>
+/* Audio.js — Thu âm trên trình duyệt (mục VII).
+   MediaRecorder thường cho WebM/Opus (Chrome, Android) hoặc MP4 (Safari); Gemini chỉ nhận một số định dạng (WAV, MP3, AAC...).
+   Vì vậy bản ghi được giải mã rồi mã hóa lại thành WAV 16 kHz, 16-bit, 1 kênh (khoảng 32 KB/giây) trước khi gửi. */
+const Wav = {
+  /** float32 [-1,1] → {b64, seconds, peak}. Hàm thuần, không phụ thuộc trình duyệt. */
+  encode(samples, rate) {
+    const n = samples.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+    let peak = 0;
+    for (let i = 0; i < n; i++) {
+      const x = Math.max(-1, Math.min(1, samples[i])), s = x < 0 ? x * 32768 : x * 32767;
+      v.setInt16(44 + i * 2, s, true); if (Math.abs(s) > peak) peak = Math.abs(s);
+    }
+    const bytes = new Uint8Array(buf); let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return { b64: btoa(bin), seconds: n / rate, peak: Math.round(peak) };
+  },
+
+  /** Cắt khoảng lặng đầu/cuối, chừa đệm ngắn. Hàm thuần. */
+  trim(s, rate) {
+    let peak = 0; for (let i = 0; i < s.length; i++) { const a = Math.abs(s[i]); if (a > peak) peak = a; }
+    if (peak < 0.01) return s;
+    const th = Math.max(0.006, peak * 0.03), pad = Math.round(rate * 0.12);
+    let a = 0, b = s.length - 1;
+    while (a < b && Math.abs(s[a]) < th) a++;
+    while (b > a && Math.abs(s[b]) < th) b--;
+    return s.subarray(Math.max(0, a - pad), Math.min(s.length, b + pad + 1));
+  }
+};
+
+const Rec = {
+  cur: null,
+  supported() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
+  },
+
+  /** Bắt đầu ghi. onTimeout được gọi khi hết thời lượng tối đa. Trả về {stop(): Promise<{b64,seconds,peak}>}. */
+  async start(maxMs, onTimeout, opts) {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+    const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), chunks = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.start();
+    let stopP = null;
+    const ctl = {
+      stop() {
+        if (stopP) return stopP;
+        clearTimeout(timer);
+        stopP = new Promise((res, rej) => {
+          mr.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            try { res(await Rec.toWav(new Blob(chunks, { type: mr.mimeType || mime }), opts)); } catch (e) { rej(e); }
+          };
+          if (mr.state !== 'inactive') mr.stop(); else mr.onstop();
+        });
+        return stopP;
+      },
+      abort() { clearTimeout(timer); stream.getTracks().forEach(t => t.stop()); try { if (mr.state !== 'inactive') { mr.onstop = null; mr.stop(); } } catch (e) {} }
+    };
+    const timer = setTimeout(() => onTimeout && onTimeout(), maxMs || 6000);
+    Rec.cur = ctl;
+    return ctl;
+  },
+
+  abort() { if (Rec.cur) { Rec.cur.abort(); Rec.cur = null; } },
+
+  /** opts: {rate (mặc định 16000), trim (cắt lặng đầu cuối)} */
+  async toWav(blob, opts) {
+    opts = opts || {};
+    const ab = await blob.arrayBuffer(), AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+    let buf;
+    try { buf = await new Promise((res, rej) => { const p = ac.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); }); }
+    finally { if (ac.close) ac.close(); }
+    const rate = opts.rate || 16000, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const off = new OAC(1, Math.max(1, Math.ceil(buf.duration * rate)), rate), src = off.createBufferSource();
+    src.buffer = buf; src.connect(off.destination); src.start(0);
+    const out = await new Promise((res, rej) => { const p = off.startRendering(); if (p && p.then) p.then(res, rej); else off.oncomplete = e => res(e.renderedBuffer); });
+    const data = out.getChannelData(0);
+    return Wav.encode(opts.trim ? Wav.trim(data, rate) : data, rate);
+  },
+
+  /** Lời giải thích dễ hiểu cho từng lỗi quyền micro. */
+  explain(e) {
+    const n = e && e.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError') return 'Chưa được cấp quyền micro. Hãy bấm biểu tượng ổ khóa cạnh địa chỉ trang, cho phép micro, rồi thử lại.';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Máy này chưa có micro.';
+    if (n === 'NotReadableError') return 'Micro đang được ứng dụng khác dùng. Hãy đóng ứng dụng đó rồi thử lại.';
+    return 'Chưa ghi âm được trên máy này.';
+  }
+};
+</script>
+
+  <script>
+/* SpeechUI.js — Luyện nói với máy (mục VII). Luôn có đường lui: người lớn tự đánh giá khi không có micro/AI. */
+const MAX_REC_MS = 6000;
+
+function ratingButtons() {
+  return `<p class="small">Người lớn nghe bé đọc rồi chọn:</p><div class="rate">
+    <button data-act="rate" data-r="CLEAR">Bé đọc rõ</button>
+    <button data-act="rate" data-r="UNCLEAR">Chưa rõ, đọc lại</button>
+    <button data-act="rate" data-r="UNSURE">Không chắc</button></div>`;
+}
+
+function speakPicker() {
+  view(`<div class="row between"><h1>Luyện nói với máy</h1><button class="link" data-act="home">Quay lại</button></div>
+    <p class="lead">Chọn âm bé muốn luyện. Máy chỉ gợi ý, người lớn nghe cùng bé.</p>
+    <div class="grid">${S.phonemes.map(p => `<button class="card" data-act="speak" data-ph="${esc(p.phoneme_id)}">${tile(p.phoneme_id)}<span class="small">Âm ${esc(p.label)}</span></button>`).join('')}</div>`);
+}
+
+async function speechStart(ph) {
+  busy('Đang kiểm tra…');
+  let c; try { c = await call('consent.get'); } catch (e) { return fail(e); }
+  if (!c.ai_available) return view(`<div class="card stack"><h2>Chưa bật luyện nói</h2>
+    <p>Tính năng này cần được quản trị viên bật. Bé vẫn luyện nghe và đọc cùng người lớn nhé.</p><button class="primary wide" data-act="home">Quay lại</button></div>`);
+  if (!c.consent_ai_audio) return view(`<div class="card stack"><h2>Cần phụ huynh đồng ý</h2>
+    <p>Để máy nghe bé đọc, âm thanh ngắn (khoảng 3 đến 6 giây) sẽ được gửi tới dịch vụ AI Gemini của Google để phân tích.</p>
+    <ul class="small"><li>Mặc định hệ thống <b>không lưu</b> bản ghi âm; chỉ lưu kết quả.</li><li>Phụ huynh có thể bật lưu bản ghi ${c.retention_days} ngày, nghe lại và xóa bất cứ lúc nào trong Khu vực phụ huynh.</li><li>Kết quả của máy chỉ là gợi ý, không thay thế giáo viên hoặc chuyên viên âm ngữ trị liệu.</li></ul>
+    <button class="primary wide" data-act="consentyes" data-ph="${esc(ph)}">Tôi đồng ý (nhập lại PIN)</button>
+    <button class="link" data-act="home">Không đồng ý</button></div>`);
+  startSession('speech.build', { phoneme_id: ph });
+}
+
+/* Một câu luyện nói */
+EX_UI.SPEAK = (ex, head, warn) => {
+  const noMic = !Rec.supported() || S.run.noMic;
+  view(`${head}${warn}
+    <div class="bubble s-${esc(ex.phoneme_id)}"><p>Bé đọc to nhé</p><div class="big">${esc(ex.text)}</div>
+      <button class="say" data-act="sayex">🔊 Nghe mẫu</button></div>
+    ${noMic ? `<p class="warn">${esc(S.run.noMicWhy || 'Máy này chưa thu âm được.')} Người lớn nghe bé đọc và chọn kết quả nhé.</p>${ratingButtons()}`
+            : `<button class="primary wide recbtn" data-act="rec">🎤 Bấm rồi đọc</button>
+               <p class="small" id="hint">Đọc thật rõ, tối đa ${MAX_REC_MS / 1000} giây. Ngồi nơi yên tĩnh, để micro gần miệng.</p>
+               <button class="link" data-act="manual">Người lớn chọn kết quả thay</button>`}
+    <div id="fb" role="status"></div>`);
+};
+
+function recUi(on) {
+  const b = document.querySelector('.recbtn'); if (!b) return;
+  b.textContent = on ? '⏹ Đang nghe… bấm để dừng' : '🎤 Bấm rồi đọc'; b.classList.toggle('live', on);
+}
+
+function speechFeedback(fb) {
+  const box = document.getElementById('fb'), run = S.run, last = run.i + 1 >= run.s.exercises.length;
+  box.innerHTML = `<div class="fb ${fb.correct ? 'good' : 'soft'}">${esc(fb.message)}</div>` +
+    (fb.retry ? `<button class="primary wide" style="margin-top:12px" data-act="rec">🎤 Thử lại</button><button class="link" data-act="manual">Người lớn chọn kết quả thay</button>`
+              : `<button class="primary wide" style="margin-top:12px" data-act="next">${last ? 'Xem kết quả' : 'Câu tiếp'}</button>`);
+  const f = box.querySelector('button'); if (f) f.focus();
+}
+
+async function sendRecording(rec) {
+  const run = S.run, ex = run.s.exercises[run.i];
+  document.getElementById('fb').innerHTML = '<div class="fb soft">Máy đang nghe…</div>';
+  try {
+    const r = await rec.stop();
+    if (r.peak < 400) { run.locked = false; recUi(false); return speechFeedback({ retry: true, correct: false, message: 'Máy chưa nghe thấy tiếng. Bé đọc to hơn hoặc lại gần micro nhé.' }); }
+    const fb = await call('speech.submit', { student_id: S.student.student_id, session_id: run.s.session_id, exercise_id: ex.exercise_id, audio: r.b64 });
+    run.locked = false; recUi(false); speechFeedback(fb);
+  } catch (e) {
+    run.locked = false; recUi(false);
+    if (e.code === 'AUTH' || e.code === 'GATE') return fail(e);
+    // AI hết hạn mức / lỗi / không đồng ý: chuyển sang tự đánh giá, bài vẫn tiếp tục được
+    run.noMic = true; run.noMicWhy = e.message || 'Máy chưa nghe được lúc này.';
+    showExercise();
+  }
+}
+
+Object.assign(ACT, {
+  speakpick: speakPicker,
+  speak: d => speechStart(d.ph),
+  consentyes: d => gate(() => call('consent.set', { consent_ai_audio: true, consent_store_audio: false }).then(() => startSession('speech.build', { phoneme_id: d.ph })).catch(fail)),
+  manual: () => { Rec.abort(); S.run.noMic = true; S.run.noMicWhy = 'Bé đang luyện cùng người lớn.'; showExercise(); },
+  rec: async () => {
+    const run = S.run; if (run.locked && !Rec.cur) return;
+    if (Rec.cur) {                       // đang ghi → dừng và gửi
+      const c = Rec.cur; Rec.cur = null; return sendRecording(c);
+    }
+    run.locked = true;
+    try {
+      const c = await Rec.start(MAX_REC_MS, () => { const cc = Rec.cur; if (cc) { Rec.cur = null; sendRecording(cc); } });
+      recUi(true); document.getElementById('fb').innerHTML = '';
+    } catch (e) {
+      run.locked = false; run.noMic = true; run.noMicWhy = Rec.explain(e); showExercise();
+    }
+  }
+});
+</script>
+
+  <script>
+/* Game.js — Trò chơi nhận diện âm và nghe – viết (mục IV.1). Chỉ ghi nhận nỗ lực, không đổi lộ trình. */
+function gamePicker() {
+  view(`<div class="row between"><h1>Trò chơi</h1><button class="link" data-act="home">Quay lại</button></div>
+    <button class="card task wide" data-act="game" data-mode="SOUND"><span class="tile s-N" aria-hidden="true">👂</span>
+      <span><b>Bắt âm</b><span class="small">Nghe từ, tìm âm đầu hoặc âm cuối</span></span></button>
+    <button class="card task wide" data-act="game" data-mode="DICTATE"><span class="tile s-T" aria-hidden="true">✏️</span>
+      <span><b>Nghe – viết</b><span class="small">Nghe từ rồi viết lại cho đúng chính tả</span></span></button>`);
+}
+
+EX_UI.SOUND_ID = (ex, head, warn) => {
+  view(`${head}${warn}
+    <div class="bubble s-L"><p>${ex.position === 'DAU' ? 'Từ này bắt đầu bằng âm nào?' : 'Từ này kết thúc bằng âm nào?'}</p>
+      <div class="big">${esc(ex.text)}</div><button class="say" data-act="sayex" aria-label="Nghe lại">🔊 Nghe lại</button></div>
+    <div class="opts">${ex.options.map(o => `<button data-act="pickSound" data-id="${esc(o.id)}">${esc(o.label)}</button>`).join('')}</div>
+    <div id="fb" role="status"></div>`);
+  Voice.exercise(ex);
+};
+
+EX_UI.DICTATE = (ex, head, warn) => {
+  view(`${head}${warn}
+    <div class="bubble s-T"><p>Nghe rồi viết lại từ bé nghe được</p><button class="say" data-act="sayex">🔊 Nghe lại</button></div>
+    <form class="stack" data-form="dictate">
+      <input name="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" required aria-label="Viết từ bé nghe được">
+      <button class="primary wide" type="submit">Kiểm tra</button></form>
+    <div id="fb" role="status"></div>`);
+  Voice.exercise(ex);
+  const i = $app.querySelector('input[name=text]'); if (i) i.focus();
+};
+
+FORMS.dictate = async (f, fd) => {
+  const inp = f.querySelector('input'), btn = f.querySelector('button');
+  submit({ text: fd.text }, fb => { inp.disabled = true; btn.hidden = true; inp.style.borderColor = fb.correct ? 'var(--ok)' : 'var(--bad)'; });
+};
+
+Object.assign(ACT, {
+  games: gamePicker,
+  game: d => startSession('game.build', { mode: d.mode }),
+  pickSound: d => {
+    const btns = [...document.querySelectorAll('.opts button')];
+    submit({ choice: d.id }, fb => btns.forEach(b => { b.disabled = true;
+      if (b.dataset.id === fb.correct_text) b.classList.add('right'); else if (b.dataset.id === d.id) b.classList.add('wrong'); }));
+  }
+});
+</script>
+
+  <script>
+/* Charts.js — Biểu đồ tiến độ nhẹ, không phụ thuộc thư viện ngoài (mục IV.4). */
+const Charts = {
+  /** Số câu luyện mỗi ngày trong 7 ngày. days: [{day,count}] */
+  days(days) {
+    const W = 320, H = 130, pad = 22, bw = 28, max = Math.max(1, ...days.map(d => d.count)), step = (W - pad * 2) / days.length;
+    const bars = days.map((d, i) => {
+      const h = Math.round((H - 40) * d.count / max), x = pad + i * step + (step - bw) / 2, y = H - 22 - h;
+      return `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h, d.count ? 3 : 1)}" rx="5" fill="${d.count ? '#17324D' : '#CBDCEA'}"/>
+        <text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#51697F">${esc(d.day)}</text>
+        ${d.count ? `<text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#17324D">${d.count}</text>` : ''}`;
+    }).join('');
+    const total = days.reduce((a, d) => a + d.count, 0);
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Số câu luyện mỗi ngày trong 7 ngày qua, tổng ${total} câu" style="width:100%;height:auto">${bars}</svg>`;
+  },
+
+  /** Mức vững theo âm: thanh = hiện tại, vạch = lúc kiểm tra đầu vào. path: [{phoneme_id,mastery,initial,status}] */
+  mastery(path) {
+    return path.map(p => {
+      const m = p.mastery === null ? null : Math.round(p.mastery * 100), i = p.initial === null ? null : Math.round(p.initial * 100);
+      const txt = m === null ? 'chưa có dữ liệu' : m + '%' + (i === null ? '' : ', lúc đầu ' + i + '%');
+      return `<div class="mrow s-${esc(p.phoneme_id)}"><span class="mt" aria-hidden="true">${esc(label(p.phoneme_id))}</span>
+        <div class="mbar" role="img" aria-label="Âm ${esc(label(p.phoneme_id))}: ${txt}"><i style="width:${m === null ? 0 : m}%"></i>${i === null ? '' : `<b style="left:${i}%"></b>`}</div>
+        <span class="small mv">${m === null ? '–' : m + '%'}</span></div>`;
+    }).join('') + '<p class="small">Thanh màu là mức hiện tại. Vạch đen là kết quả lúc kiểm tra đầu vào. Đây là mức luyện tập, không phải điểm đánh giá.</p>';
+  }
+};
+</script>
+
+  <script>
+/* Parent.js — Khu vực phụ huynh (mục IV.4). Mọi màn hình ở đây đều qua cổng PIN. */
+const PTABS = [['report', 'Báo cáo tuần'], ['path', 'Lộ trình'], ['rec', 'Âm thanh và đồng ý'], ['data', 'Dữ liệu']];
+const LEVEL_NAME = { 1: 'Cấp 1: âm, tiếng', 2: 'Cấp 2: từ, cụm từ', 3: 'Cấp 3: câu' };
+S.ptab = 'report';
+
+function gate(next, msg) {
+  if (S.gateUntil > Date.now()) return next();
+  S.afterGate = next;
+  view(`<h1>Dành cho người lớn</h1>
+    <form class="card stack" data-form="gate">
+      ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+      <p>Nhập lại mã PIN để tiếp tục.</p>
+      <div><label for="gp">Mã PIN</label><input id="gp" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></div>
+      <button class="primary wide" type="submit">Tiếp tục</button>
+      <button class="link" type="button" data-act="back">Quay lại</button></form>`);
+}
+FORMS.gate = async (f, fd) => {
+  try { await call('auth.gate', { pin: fd.pin }); S.gateUntil = Date.now() + 9 * 60000; (S.afterGate || viewHome)(); }
+  catch (e) { if (e.code === 'AUTH') return fail(e); gate(S.afterGate, e.message); }
+};
+
+const pHeader = (title) => `<div class="row between"><h1>${esc(title)}</h1><button class="link" data-act="back">Thoát</button></div>`;
+const pTabs = () => `<div class="tabs" role="tablist">${PTABS.map(t => `<button role="tab" aria-selected="${S.ptab === t[0]}" data-act="ptab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+
+async function viewParent() {
+  if (!S.student) return viewStudents();
+  busy('Đang tải…');
+  try {
+    const sid = S.student.student_id;
+    let body = '';
+    if (S.ptab === 'report') body = parentReport(await call('report.get', { student_id: sid }));
+    else if (S.ptab === 'path') body = parentPath(await call('report.get', { student_id: sid }));
+    else if (S.ptab === 'rec') body = parentRec(await call('consent.get'), await call('rec.list', { student_id: sid }));
+    else body = parentData();
+    view(`${pHeader('Phụ huynh: ' + S.student.nickname)}${pTabs()}${body}`);
+  } catch (e) { fail(e); }
+}
+
+function parentReport(r) {
+  return `<div class="stats"><div class="card"><b>${r.sessions}</b><span class="small">lượt luyện</span></div>
+      <div class="card"><b>${r.minutes}</b><span class="small">phút</span></div>
+      <div class="card"><b>${r.answered}</b><span class="small">câu đã chấm</span></div></div>
+    <div class="card"><h3>Luyện mỗi ngày</h3>${Charts.days(r.days)}</div>
+    <div class="card"><h3>Mức luyện từng âm</h3>${Charts.mastery(r.path)}
+      <ul class="plain">${r.path.map(p => `<li><span>Âm ${esc(label(p.phoneme_id))}</span><span>${STATUS[p.status]} · cấp ${p.level}${p.needs_recheck ? ' · cần kiểm tra lại' : ''}</span></li>`).join('')}</ul></div>
+    ${r.hard_words.length ? `<div class="card"><h3>Từ cần luyện thêm</h3><p>${r.hard_words.map(w => `<span class="chip">${esc(w.text)} ×${w.count}</span>`).join(' ')}</p></div>` : ''}
+    <div class="card"><h3>Gợi ý cho tuần tới</h3>${r.tips.length ? `<ul>${r.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p>Bé đang luyện đều. Cứ tiếp tục nhé!</p>'}
+      <p class="small">★ ${r.rewards.stars} sao${r.rewards.badges.length ? ' · ' + r.rewards.badges.map(b => esc(b.name)).join(', ') : ''}</p></div>
+    <p class="small">${esc(r.disclaimer)}</p>`;
+}
+
+function parentPath(r) {
+  return `<p class="lead">Bạn hoặc giáo viên có thể đổi cấp độ hoặc ưu tiên một âm trong nhiệm vụ hằng ngày.</p>` + r.path.map(p => `
+    <div class="card row between" data-ph="${esc(p.phoneme_id)}">${tile(p.phoneme_id)}
+      <div class="stack" style="flex:1;min-width:180px"><label for="lv-${esc(p.phoneme_id)}">Cấp độ</label>
+        <select id="lv-${esc(p.phoneme_id)}">${[1, 2, 3].map(l => `<option value="${l}" ${l === p.level ? 'selected' : ''}>${LEVEL_NAME[l]}</option>`).join('')}</select>
+        <label class="check"><input type="checkbox" id="pin-${esc(p.phoneme_id)}" ${p.pinned ? 'checked' : ''}><span>Ưu tiên luyện âm này</span></label>
+        <button data-act="adjust" data-ph="${esc(p.phoneme_id)}">Lưu</button></div></div>`).join('');
+}
+
+function parentRec(c, recs) {
+  return `<form class="card stack" data-form="consent"><h3>Đồng ý sử dụng âm thanh</h3>
+      <label class="check"><input type="checkbox" name="ai" ${c.consent_ai_audio ? 'checked' : ''}><span>Cho phép gửi âm thanh ngắn của bé tới dịch vụ AI (Gemini) để phân tích khi luyện nói.</span></label>
+      <label class="check"><input type="checkbox" name="store" ${c.consent_store_audio ? 'checked' : ''}><span>Lưu bản ghi giọng bé ${c.retention_days} ngày để phụ huynh nghe lại. Hết hạn sẽ tự xóa.</span></label>
+      <p class="small">${c.ai_available ? 'Tính năng luyện nói đang bật.' : 'Tính năng luyện nói chưa được quản trị viên bật.'} Tắt lưu bản ghi không xóa bản đã có; hãy xóa bên dưới nếu muốn.</p>
+      <button class="primary" type="submit">Lưu lựa chọn</button></form>
+    <div class="card"><div class="row between"><h3>Bản ghi đã lưu (${recs.length})</h3>${recs.length ? '<button data-act="recdelall">Xóa tất cả</button>' : ''}</div>
+      ${recs.length ? `<ul class="plain">${recs.map(r => `<li><span>${esc(r.target)}<br><span class="small">${esc(new Date(r.created_at).toLocaleString('vi-VN'))}</span></span>
+        <span class="row"><button data-act="recplay" data-id="${esc(r.result_id)}" aria-label="Nghe lại ${esc(r.target)}">▶ Nghe</button><button data-act="recdel" data-id="${esc(r.result_id)}" aria-label="Xóa bản ghi ${esc(r.target)}">Xóa</button></span></li>`).join('')}</ul>`
+        : '<p class="small">Chưa có bản ghi nào được lưu.</p>'}</div>`;
+}
+
+function parentData() {
+  return `<form class="card stack" data-form="delstudent"><h3>Xóa toàn bộ dữ liệu của bé</h3>
+    <p>Hồ sơ, kết quả, lộ trình, sao thưởng và mọi bản ghi giọng sẽ bị xóa vĩnh viễn, không khôi phục được.</p>
+    <div><label for="cf">Gõ XOA để xác nhận</label><input id="cf" name="confirm" autocomplete="off" required></div>
+    <button class="danger" type="submit">Xóa dữ liệu của ${esc(S.student.nickname)}</button></form>`;
+}
+
+FORMS.consent = async (f) => {
+  await call('consent.set', { consent_ai_audio: f.ai.checked, consent_store_audio: f.store.checked });
+  notify('Đã lưu lựa chọn.'); viewParent();
+};
+FORMS.delstudent = async (f, fd) => {
+  await call('student.delete', { student_id: S.student.student_id, confirm: fd.confirm });
+  notify('Đã xóa dữ liệu của bé.'); S.student = null; viewStudents();
+};
+
+Object.assign(ACT, {
+  back: () => (S.student ? viewHome() : viewStudents()),
+  parent: () => gate(viewParent),
+  ptab: d => { S.ptab = d.t; viewParent(); },
+  adjust: async d => {
+    try {
+      await call('path.adjust', { student_id: S.student.student_id, phoneme_id: d.ph, level: Number(document.getElementById('lv-' + d.ph).value), pinned: document.getElementById('pin-' + d.ph).checked });
+      notify('Đã lưu cho âm ' + label(d.ph) + '.');
+    } catch (e) { fail(e); }
+  },
+  recplay: async d => {
+    try {
+      const r = await call('rec.get', { student_id: S.student.student_id, result_id: d.id });
+      new Audio('data:' + r.mime + ';base64,' + r.data).play();
+    } catch (e) { fail(e); }
+  },
+  recdel: async d => { if (confirm('Xóa bản ghi này?')) { try { await call('rec.delete', { student_id: S.student.student_id, result_id: d.id }); viewParent(); } catch (e) { fail(e); } } },
+  recdelall: async () => { if (confirm('Xóa tất cả bản ghi của bé?')) { try { await call('rec.delete', { student_id: S.student.student_id }); viewParent(); } catch (e) { fail(e); } } }
+});
+</script>
+
+  <script>
+/* Admin.js — Khu vực quản trị (mục IV.3, IV.5): học liệu, hướng dẫn cấu âm, âm mẫu, cấu hình, người dùng, nhật ký, sao lưu. */
+const ATABS = [['overview', 'Tổng quan'], ['words', 'Từ'], ['sent', 'Câu'], ['phonemes', 'Hướng dẫn âm'], ['audio', 'Âm mẫu'],
+               ['config', 'Cấu hình'], ['users', 'Người dùng'], ['log', 'Nhật ký'], ['backup', 'Sao lưu']];
+const ST_NAME = { DRAFT: 'Chờ duyệt', APPROVED: 'Đã duyệt', HIDDEN: 'Đang ẩn' };
+S.atab = 'overview'; S.afilter = { phoneme_id: '', status: '' }; S.aaf = { phoneme_id: 'N', state: '' }; S.anote = ''; S.avoice = 'Kore';
+
+const phLabel = id => id === 'KHAC' ? 'không p/t' : label(id);
+const adminPhonemes = () => ['N', 'M', 'NG', 'L', 'P', 'T'];
+const opt = (list, cur, name) => list.map(v => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(name ? name(v) : v)}</option>`).join('');
+const fmtTime = t => t ? new Date(t).toLocaleString('vi-VN') : 'chưa có';
+
+async function viewAdmin() {
+  busy('Đang tải…');
+  try {
+    let body = '';
+    const t = S.atab;
+    if (t === 'overview') body = adminOverview(await call('admin.overview'));
+    else if (t === 'words' || t === 'sent') body = adminContent(t, await call('admin.' + t + '.list', S.afilter));
+    else if (t === 'phonemes') body = adminPhonemesView(await call('admin.phonemes'));
+    else if (t === 'audio') body = adminAudio(await call('admin.audio.words', S.aaf));
+    else if (t === 'config') body = adminConfig(await call('admin.config.get'));
+    else if (t === 'users') body = adminUsers(await call('admin.users'));
+    else if (t === 'log') body = adminLog(await call('admin.log', {}));
+    else body = adminBackup(await call('admin.backup.list'));
+    view(`<div class="row between"><h1>Quản trị</h1><button class="link" data-act="back">Thoát</button></div>
+      <div class="tabs" role="tablist">${ATABS.map(x => `<button role="tab" aria-selected="${S.atab === x[0]}" data-act="atab" data-t="${x[0]}">${x[1]}</button>`).join('')}</div>${body}`);
+  } catch (e) { fail(e); }
+}
+
+function adminOverview(o) {
+  const n = x => Object.keys(ST_NAME).map(k => `${ST_NAME[k]}: ${x[k]}`).join(' · ');
+  return `<div class="stats"><div class="card"><b>${o.students}</b><span class="small">học sinh</span></div><div class="card"><b>${o.parents}</b><span class="small">tài khoản</span></div>
+      <div class="card"><b>${o.sessions_today}</b><span class="small">lượt luyện hôm nay</span></div></div>
+    <div class="card stack"><h3>AI (Gemini)</h3>
+      <p>${o.ai.ready ? 'Đang bật và sẵn sàng.' : o.ai.enabled ? 'Đã bật nhưng chưa có khóa API.' : 'Đang tắt.'} Khóa API: ${o.ai.key_configured ? 'đã cấu hình' : 'chưa cấu hình'}. Hôm nay đã dùng ${o.ai.used_today}/${o.ai.global_limit} lượt.</p>
+      ${o.ai.key_configured ? '' : '<p class="warn">Khóa API đặt trong Project Settings → Script Properties → GEMINI_API_KEY, không nhập qua web.</p>'}</div>
+    <div class="card"><h3>Học liệu</h3><p>Từ — ${n(o.words)}</p><p>Câu — ${n(o.sentences)}</p>
+      ${o.words.DRAFT + o.sentences.DRAFT ? '<p class="warn">Còn học liệu chờ chuyên môn duyệt. Chỉ bật “Chỉ dùng học liệu đã duyệt” sau khi duyệt xong.</p>' : ''}</div>
+    <div class="card"><h3>Hệ thống</h3><p>Phiên bản ${esc(o.version)}</p><p>Sao lưu gần nhất: ${esc(fmtTime(o.last_backup))}</p><p>Lỗi hệ thống 7 ngày qua: ${o.errors_7d}</p></div>`;
+}
+
+function adminContent(kind, rows) {
+  const f = S.afilter;
+  return `<form class="card row" data-form="afilter"><div><label for="fp">Âm</label><select id="fp" name="phoneme_id"><option value="">Tất cả</option>${opt(adminPhonemes().concat(kind === 'words' ? ['KHAC'] : []), f.phoneme_id, v => v === 'KHAC' ? 'Không p/t' : label(v))}</select></div>
+      <div><label for="fs">Trạng thái</label><select id="fs" name="status"><option value="">Tất cả</option>${opt(Object.keys(ST_NAME), f.status, v => ST_NAME[v])}</select></div>
+      <button type="submit">Lọc</button></form>
+    <div class="card"><div class="row between"><b>${rows.length} mục${rows.length >= 400 ? ' (hiện 400 đầu)' : ''}</b>
+      <span class="row"><button data-act="abulk" data-k="${kind}" data-s="APPROVED">Duyệt mục đã chọn</button><button data-act="abulk" data-k="${kind}" data-s="HIDDEN">Ẩn</button></span></div>
+      <ul class="plain scroll">${rows.map(r => `<li><label class="check"><input type="checkbox" class="sel" value="${esc(r.id)}"><span>${esc(r.text)} <span class="small">${esc(phLabel(r.phoneme_id))} · cấp ${r.level}</span></span></label><span class="chip ${r.status === 'APPROVED' ? 'VUNG' : ''}">${ST_NAME[r.status]}</span></li>`).join('') || '<li>Không có mục nào.</li>'}</ul></div>
+    <form class="card stack" data-form="aadd" data-kind="${kind}"><h3>Thêm ${kind === 'words' ? 'từ' : 'câu'}</h3>
+      <div><label for="at">Nội dung</label><input id="at" name="text" required maxlength="${kind === 'words' ? 30 : 120}"></div>
+      <div class="row"><div><label for="ap">Âm</label><select id="ap" name="phoneme_id">${opt(adminPhonemes().concat(kind === 'words' ? ['KHAC'] : []), 'N', v => v === 'KHAC' ? 'Không p/t' : label(v))}</select></div>
+        <div><label for="al">Cấp</label><select id="al" name="level">${opt(['1', '2', '3'], kind === 'words' ? '1' : '3')}</select></div></div>
+      ${kind === 'words' ? '<div><label for="ag">Nhóm đối chiếu (tùy chọn)</label><input id="ag" name="group_id" maxlength="20"><p class="small">Các từ cùng nhóm sẽ làm đáp án gây nhiễu cho nhau, ví dụ na và la.</p></div>' : ''}
+      <button class="primary" type="submit">Thêm (chờ duyệt)</button></form>`;
+}
+
+function adminPhonemesView(list) {
+  return `<p class="warn">Chỉ tích “Đã duyệt” khi chuyên gia hoặc giáo viên chuyên môn đã kiểm tra nội dung. Bé chỉ thấy hướng dẫn đã duyệt.</p>` + list.map(p => `
+    <form class="card stack" data-form="aphoneme" data-ph="${esc(p.phoneme_id)}"><div class="row">${tile(p.phoneme_id)}<b>Âm ${esc(p.label)} (${p.position === 'DAU' ? 'phụ âm đầu' : 'phụ âm cuối'})</b></div>
+      <div><label for="gt-${esc(p.phoneme_id)}">Hướng dẫn cho bé</label><textarea id="gt-${esc(p.phoneme_id)}" name="guide_text" rows="3" maxlength="600">${esc(p.guide_text)}</textarea></div>
+      <label class="check"><input type="checkbox" name="guide_approved" ${p.guide_approved ? 'checked' : ''}><span>Đã duyệt chuyên môn</span></label>
+      <button type="submit">Lưu</button></form>`).join('');
+}
+
+const STATE_NAME = { NONE: 'Chưa có', PENDING: 'Chờ duyệt', APPROVED: 'Đã duyệt' };
+const TTS_VOICES = ['Kore', 'Puck', 'Charon', 'Callirrhoe', 'Aoede', 'Leda', 'Zephyr', 'Fenrir', 'Orus'];
+
+function adminAudio(list) {
+  const f = S.aaf, note = S.anote; S.anote = '';
+  const cnt = k => list.filter(w => w.state === k).length;
+  return `${note ? `<p class="warn" role="status">${esc(note)}</p>` : ''}
+    <p class="lead">Bé chỉ nghe các âm mẫu <b>đã duyệt</b>. Giọng AI chỉ là bản nháp: hãy nghe từng từ, nhất là âm cuối p, t và thanh điệu. Từ nào chưa đạt thì tạo lại hoặc thu giọng thật.</p>
+    <form class="card row" data-form="aaudiofilter"><div><label for="afp">Âm</label><select id="afp" name="phoneme_id">${opt(adminPhonemes().concat(['KHAC']), f.phoneme_id, phLabel)}</select></div>
+      <div><label for="afs">Tình trạng</label><select id="afs" name="state"><option value="">Tất cả</option>${opt(Object.keys(STATE_NAME), f.state, v => STATE_NAME[v])}</select></div>
+      <button type="submit">Lọc</button></form>
+    <div class="card stack"><div class="row between"><b>${list.length} từ · chưa có ${cnt('NONE')} · chờ duyệt ${cnt('PENDING')} · đã duyệt ${cnt('APPROVED')}</b></div>
+      <div class="row"><div><label for="av">Giọng AI</label><select id="av">${opt(TTS_VOICES, S.avoice)}</select></div>
+        <button data-act="aselnone">Chọn các từ chưa có</button><button class="primary" data-act="atts">Tạo bằng AI cho mục đã chọn</button>
+        <button data-act="aapprovesel">Duyệt mục đã chọn</button></div>
+      <p class="small" id="aprog" role="status">Mỗi lần tạo tối đa 6 từ; danh sách lớn sẽ tự chia lô.</p></div>
+    <div class="card"><ul class="plain scroll">${list.map(w => {
+      const cur = w.pending || w.approved;
+      return `<li class="arow" data-w="${esc(w.word_id)}"><label class="check"><input type="checkbox" class="sel" value="${esc(w.word_id)}"><span><b>${esc(w.text)}</b> <span class="small">cấp ${w.level}</span></span></label>
+        <span class="chip ${w.state === 'APPROVED' ? 'VUNG' : ''}">${STATE_NAME[w.state]}${w.approved && w.pending ? ' + bản mới' : ''}</span>
+        <span class="row">${w.approved ? `<button data-act="aplay" data-id="${esc(w.approved.audio_id)}" aria-label="Nghe bản đã duyệt của ${esc(w.text)}">▶ Đã duyệt</button>` : ''}
+          ${w.pending ? `<button data-act="aplay" data-id="${esc(w.pending.audio_id)}" aria-label="Nghe bản chờ duyệt của ${esc(w.text)}">▶ ${esc(w.pending.source)}</button><button data-act="aok" data-id="${esc(w.pending.audio_id)}">Duyệt</button>` : ''}
+          <button data-act="arec" data-w="${esc(w.word_id)}" aria-label="Thu giọng thật cho ${esc(w.text)}">🎙 Thu</button>
+          ${cur ? `<button data-act="adel" data-id="${esc((w.pending || w.approved).audio_id)}" aria-label="Xóa bản ${w.pending ? 'chờ duyệt' : 'đã duyệt'} của ${esc(w.text)}">Xóa</button>` : ''}</span>
+        <div class="rp" id="rp-${esc(w.word_id)}"></div></li>`; }).join('') || '<li>Không có từ nào.</li>'}</ul></div>
+    <details class="card"><summary><b>Tải tệp âm thanh có sẵn</b></summary>
+      <form class="stack" data-form="aupload" style="margin-top:12px">
+        <div><label for="uw">Từ</label><select id="uw" name="word_id">${list.map(w => `<option value="${esc(w.word_id)}">${esc(w.text)}</option>`).join('')}</select></div>
+        <div><label for="uf">Tệp WAV, MP3, M4A hoặc OGG (tối đa khoảng 650 KB)</label><input id="uf" name="file" type="file" accept="audio/*" required></div>
+        <div><label for="uv">Người đọc mẫu</label><input id="uv" name="voice" maxlength="40"></div>
+        <button class="primary" type="submit">Tải lên (chờ duyệt)</button></form></details>`;
+}
+
+function adminConfig(c) {
+  return (c.key_configured ? '' : '<p class="warn">Chưa có GEMINI_API_KEY trong Script Properties, nên chưa bật được AI.</p>') +
+    c.items.map(i => `<form class="card stack" data-form="aconfig" data-key="${esc(i.key)}"><label for="c-${esc(i.key)}">${esc(i.key)}</label><p class="small">${esc(i.description)}</p>
+      <div class="row"><input id="c-${esc(i.key)}" name="value" value="${esc(i.value)}" ${i.key === 'TTS_STYLE' ? '' : 'required'} style="flex:1"><button type="submit">Lưu</button></div></form>`).join('');
+}
+
+function adminUsers(list) {
+  return `<div class="card"><ul class="plain">${list.map(u => `<li><span><b>${esc(u.display_name)}</b> <span class="small">${esc(u.login)} · ${u.role === 'ADMIN' ? 'quản trị' : 'phụ huynh'} · ${u.students} bé</span></span>
+    ${u.parent_id === S.parent.parent_id ? '<span class="small">bạn</span>' : `<button data-act="auser" data-id="${esc(u.parent_id)}" data-s="${u.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE'}">${u.status === 'ACTIVE' ? 'Khóa' : 'Mở khóa'}</button>`}</li>`).join('')}</ul>
+    <p class="small">Cấp quyền quản trị bằng hàm makeAdmin('tên đăng nhập') trong trình soạn thảo Apps Script.</p></div>`;
+}
+
+function adminLog(rows) {
+  return `<div class="card"><ul class="plain scroll">${rows.map(l => `<li><span><b>${esc(l.action)}</b> <span class="small">${esc(l.target)} ${esc(l.detail)}</span></span><span class="small">${esc(fmtTime(l.created_at))}</span></li>`).join('') || '<li>Chưa có hoạt động.</li>'}</ul></div>`;
+}
+
+function adminBackup(list) {
+  return `<div class="card stack"><h3>Sao lưu</h3><p class="small">Hệ thống tự sao lưu lúc 2 giờ sáng nếu đã chạy installTriggers(). Bạn cũng có thể sao lưu ngay.</p>
+      <button class="primary" data-act="abackup">Sao lưu ngay</button></div>
+    <div class="card"><h3>Các bản sao lưu</h3><ul class="plain">${list.map(b => `<li><span>${esc(b.name)}<br><span class="small">${esc(fmtTime(b.created_at))}</span></span><button data-act="arestore" data-id="${esc(b.id)}">Khôi phục</button></li>`).join('') || '<li>Chưa có bản sao lưu.</li>'}</ul>
+      <p class="small">Khôi phục thay toàn bộ dữ liệu bằng bản đã chọn (nhật ký hoạt động được giữ lại). Hệ thống tự sao lưu trạng thái hiện tại trước khi khôi phục.</p></div>`;
+}
+
+async function finishAdminRec(ctl, w, panel) {
+  panel.innerHTML = '<span class="small">Đang xử lý…</span>';
+  try {
+    const r = await ctl.stop();
+    if (r.peak < 330) { panel.innerHTML = '<span class="err">Chưa thu được tiếng. Lại gần micro và thử lại.</span>'; return; }
+    S.arecData = { w, b64: r.b64 };
+    panel.innerHTML = '<audio controls src="data:audio/wav;base64,' + r.b64 + '" style="max-width:100%"></audio> <button class="primary" data-act="arecsave" data-w="' + esc(w) + '">Lưu bản này</button> <button data-act="arecdrop" data-w="' + esc(w) + '">Bỏ</button> <span class="small">' + r.seconds.toFixed(1) + ' giây</span>';
+  } catch (e) { panel.innerHTML = '<span class="err">' + esc(Rec.explain(e)) + '</span>'; }
+}
+const readB64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(new Error('Không đọc được tệp.')); r.readAsDataURL(file); });
+const ok_ = (msg) => { notify(msg); viewAdmin(); };
+
+FORMS.aaudiofilter = async (f, fd) => { S.aaf = { phoneme_id: fd.phoneme_id, state: fd.state }; viewAdmin(); };
+FORMS.afilter = async (f, fd) => { S.afilter = { phoneme_id: fd.phoneme_id, status: fd.status }; viewAdmin(); };
+FORMS.aadd = async (f, fd) => {
+  await call('admin.' + f.dataset.kind + '.save', { text: fd.text, phoneme_id: fd.phoneme_id, level: Number(fd.level), group_id: fd.group_id || '' });
+  ok_('Đã thêm, đang chờ duyệt.');
+};
+FORMS.aphoneme = async (f, fd) => { await call('admin.phoneme.save', { phoneme_id: f.dataset.ph, guide_text: fd.guide_text, guide_approved: f.guide_approved.checked }); notify('Đã lưu âm ' + label(f.dataset.ph) + '.'); };
+FORMS.aconfig = async (f, fd) => {
+  try { await call('admin.config.set', { key: f.dataset.key, value: fd.value }); notify('Đã lưu ' + f.dataset.key + '.'); }
+  catch (e) { if (e.code === 'AUTH' || e.code === 'GATE') throw e; notify(e.message); }   // giá trị sai: báo ngay tại chỗ, không rời tab Cấu hình
+};
+FORMS.aupload = async (f, fd) => {
+  const file = f.file.files[0]; if (!file) return;
+  if (file.size > 650000) throw new Error('Tệp lớn hơn 650 KB. Hãy rút ngắn hoặc nén nhỏ hơn.');
+  await call('admin.audio.upload', { word_id: fd.word_id, mime: file.type === 'audio/x-wav' ? 'audio/wav' : file.type, data: await readB64(file), voice: fd.voice || '' });
+  ok_('Đã tải lên, đang chờ duyệt.');
+};
+
+Object.assign(ACT, {
+  admin: () => gate(viewAdmin),
+  atab: d => { S.atab = d.t; viewAdmin(); },
+  abulk: async d => {
+    const ids = [...document.querySelectorAll('.sel:checked')].map(x => x.value);
+    if (!ids.length) return notify('Hãy chọn ít nhất một mục.');
+    try { await call('admin.' + d.k + '.status', { ids, status: d.s }); ok_('Đã cập nhật ' + ids.length + ' mục.'); } catch (e) { fail(e); }
+  },
+  aplay: async d => {
+    try {
+      const r = await call('admin.audio.get', { audio_id: d.id });
+      if (S.aplayer) S.aplayer.pause();
+      S.aplayer = new Audio('data:' + r.mime + ';base64,' + r.data); S.aplayer.play();
+    } catch (e) { fail(e); }
+  },
+  aok: async d => { try { await call('admin.audio.approve', { audio_id: d.id, approved: true }); S.anote = 'Đã duyệt.'; viewAdmin(); } catch (e) { fail(e); } },
+  adel: async d => { if (!confirm('Xóa âm mẫu này?')) return; try { await call('admin.audio.delete', { audio_id: d.id }); viewAdmin(); } catch (e) { fail(e); } },
+  aselnone: () => { document.querySelectorAll('.arow').forEach(r => { r.querySelector('.sel').checked = /Chưa có/.test(r.querySelector('.chip').textContent); }); },
+  aapprovesel: async () => {
+    const ids = [...document.querySelectorAll('.arow')].filter(r => r.querySelector('.sel').checked && r.querySelector('[data-act=aok]')).map(r => r.querySelector('[data-act=aok]').dataset.id);
+    if (!ids.length) return notify('Các mục đã chọn chưa có bản chờ duyệt.');
+    try { const n = await call('admin.audio.approve', { audio_ids: ids, approved: true }); S.anote = 'Đã duyệt ' + n + ' bản.'; viewAdmin(); } catch (e) { fail(e); }
+  },
+  atts: async () => {
+    const ids = [...document.querySelectorAll('.sel:checked')].map(x => x.value), voice = document.getElementById('av').value, prog = document.getElementById('aprog');
+    if (!ids.length) return notify('Hãy chọn ít nhất một từ.');
+    S.avoice = voice; let done = 0, okN = 0; const bad = [];
+    for (let i = 0; i < ids.length; i += 6) {
+      prog.textContent = 'Đang tạo ' + (i + 1) + '–' + Math.min(i + 6, ids.length) + ' / ' + ids.length + '…';
+      let res;
+      try { res = await call('admin.tts.batch', { word_ids: ids.slice(i, i + 6), voice }); } catch (e) { return fail(e); }
+      res.forEach(r => { done++; if (r.ok) okN++; else bad.push(r.text + ': ' + r.error); });
+      if (res.some(r => r.code === 'AI_QUOTA')) break;
+    }
+    S.anote = 'Đã tạo ' + okN + '/' + ids.length + ' từ (chờ duyệt).' + (bad.length ? ' Lỗi: ' + bad.slice(0, 5).join(' | ') + (bad.length > 5 ? ' …' : '') : '');
+    viewAdmin();
+  },
+  arec: async d => {
+    const panel = document.getElementById('rp-' + d.w), btn = document.querySelector('[data-act=arec][data-w="' + d.w + '"]');
+    if (Rec.cur) { const c = Rec.cur; Rec.cur = null; btn.textContent = '🎙 Thu'; return finishAdminRec(c, d.w, panel); }
+    if (!Rec.supported()) return notify('Trình duyệt này chưa thu âm được.');
+    try {
+      await Rec.start(4000, () => { const c = Rec.cur; if (c) { Rec.cur = null; btn.textContent = '🎙 Thu'; finishAdminRec(c, d.w, panel); } }, { rate: 24000, trim: true });
+      btn.textContent = '⏹ Dừng'; panel.innerHTML = '<span class="small">Đang thu… đọc đúng một từ rồi bấm Dừng (tự dừng sau 4 giây).</span>';
+    } catch (e) { notify(Rec.explain(e)); }
+  },
+  arecsave: async d => {
+    const r = S.arecData; if (!r || r.w !== d.w) return;
+    try { await call('admin.audio.upload', { word_id: d.w, mime: 'audio/wav', data: r.b64, voice: (S.parent && S.parent.display_name) || '', source: 'Thu giọng thật' }); S.anote = 'Đã lưu bản thu (chờ duyệt).'; S.arecData = null; viewAdmin(); }
+    catch (e) { fail(e); }
+  },
+  arecdrop: d => { S.arecData = null; document.getElementById('rp-' + d.w).innerHTML = ''; },
+  auser: async d => { try { await call('admin.user.status', { parent_id: d.id, status: d.s }); viewAdmin(); } catch (e) { fail(e); } },
+  abackup: async () => { try { await call('admin.backup.run'); ok_('Đã sao lưu.'); } catch (e) { fail(e); } },
+  arestore: async d => {
+    const c = prompt('Khôi phục sẽ thay toàn bộ dữ liệu hiện tại bằng bản này. Gõ KHOI PHUC để xác nhận.');
+    if (c === null) return;
+    try { await call('admin.backup.restore', { backup_id: d.id, confirm: c }); ok_('Đã khôi phục.'); } catch (e) { fail(e); }
+  }
+});
+</script>
+
+</body>
+</html>
